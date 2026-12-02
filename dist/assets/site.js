@@ -97,6 +97,9 @@ document.querySelectorAll('#service-enquiry, .js-enquiry').forEach((enquiry) => 
       status.textContent = 'Sending your enquiry…';
       let source = {};
       try { source = JSON.parse(localStorage.getItem('nvg_source') || '{}'); } catch (e) {}
+      // This visit's ad click, kept in memory by crm.racecargraphics.uk/embed/ad-click.js (no consent needed: nothing is
+      // stored), so an enquiry from an ad is matched even without analytics consent.
+      try { new URLSearchParams(window.__crmAdClick || '').forEach((v, k) => { if (/^(gclid|utm_(source|medium|campaign))$/.test(k) && !source[k]) source[k] = v; }); } catch (e) {}
       try {
         const response = await fetch(crm.crmEndpoint, {
           method: 'POST',
